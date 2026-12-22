@@ -60,7 +60,7 @@ class MyDolphinPlusBaseEntity(CoordinatorEntity):
         super().__init__(coordinator)
 
         device_info = coordinator.get_device()
-        identifiers = device_info.get("identifiers")
+        identifiers = device_info.identifiers
         serial_number = list(identifiers)[0][1]
 
         entity_name = coordinator.config_manager.get_entity_name(

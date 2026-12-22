@@ -337,7 +337,9 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
             serial_number=serial_number,
             hw_version=robot_type,
             sw_version=robot_version.get(DATA_VERSIONS_ROBOT_SW),
-            via_device=(DEFAULT_NAME, self._power_supply_id),
+            via_device_id=(
+                power_supply.id if (power_supply := self.find_device({(DEFAULT_NAME, self._power_supply_id)})) else None
+            ),
             configuration_url=CONFIGURATION_URL,
         )
 
@@ -376,7 +378,7 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
 
         device_registry.async_get_or_create(
             config_entry_id=self.config_manager.entry.entry_id,
-            **self.get_power_supply_device(),
+            **self.get_power_supply_device().as_dict(),
         )
 
     def find_device(self, identifiers: set[tuple[str, str]]) -> dr.DeviceEntry | None:
@@ -402,13 +404,13 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
         device_registry = dr.async_get(self.hass)
 
         for device_info in (self.get_power_supply_device(), self.get_device()):
-            device = self.find_device(device_info["identifiers"])
+            device = self.find_device(device_info.identifiers)
 
             if device is None:
                 continue
 
             changes = {
-                key: device_info.get(key)
+                key: getattr(device_info, key)
                 for key in (
                     "model",
                     "model_id",
@@ -416,8 +418,8 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
                     "sw_version",
                     "serial_number",
                 )
-                if device_info.get(key) is not None
-                and getattr(device, key) != device_info.get(key)
+                if getattr(device_info, key) is not None
+                and getattr(device, key) != getattr(device_info, key)
             }
 
             if changes:

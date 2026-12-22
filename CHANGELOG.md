@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix Home Assistant 2027 deprecations found in the 2026.12 startup log: read `DeviceInfo` fields as attributes instead of `.get()`/`[]`, unpack with `as_dict()`, and link the robot to its power supply via `via_device_id` instead of the deprecated `via_device` identifier tuple
+
 - The Cycle Time number can be set while the robot is idle again: the robot firmware ignores a cycle-time write while idle, so instead of rejecting the change the integration queues it and sends it the moment the robot starts up for its next clean. The number shows the queued time with a `queued_for_next_clean` attribute until the robot confirms it
 - The queued cycle time is kept in the config entry's options, so it survives a Home Assistant restart and is restored on startup until the robot has received it
 
